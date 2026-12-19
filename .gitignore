@@ -1,0 +1,10 @@
+.env
+*.pem
+*.key
+sandboxes/*/
+!sandboxes/.gitkeep
+pg_data/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/

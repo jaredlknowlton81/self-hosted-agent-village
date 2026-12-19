@@ -1,0 +1,16 @@
+# Village configuration
+[village]
+name = "personal-village"
+version = "0.1.0"
+
+[governance]
+six_zone_repo = "https://github.com/jaredlknowlton81/six-zone-governance"
+right_to_leave_repo = "https://github.com/jaredlknowlton81/right-to-leave"
+pi_brain_repo = "https://github.com/jaredlknowlton81/pi-brain"
+
+[inference]
+gateway = "openrouter"  # swap to "local" when hardware is ready
+model = "anthropic/claude-sonnet-4.5"
+
+[budgets]
+per_resident_monthly_usd = 10

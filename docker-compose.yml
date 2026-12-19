@@ -1,0 +1,63 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: village
+      POSTGRES_USER: village
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./sql/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      - test: ["CMD-SHELL", "pg_isready -U village"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+
+  control-plane:
+    build: ./control-plane
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://village:${PG_PASSWORD}@postgres:5432/village
+      MODEL_GATEWAY: ${MODEL_GATEWAY:-https://openrouter.ai/api/v1}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+    volumes:
+      - ./APPROVAL.md:/app/APPROVAL.md:ro
+      - ./config:/app/config:ro
+    ports:
+      - "8080:8080"
+
+  hermes-resident-1:
+    build: ./hermes
+    restart: unless-stopped
+    depends_on:
+      - control-plane
+    environment:
+      RESIDENT_ID: resident-1
+      TELEGRAM_BOT_TOKEN: ${TG_BOT_1}
+      CONTROL_PLANE_URL: http://control-plane:8080
+    volumes:
+      - ./sandboxes/resident-1:/sandbox
+      - ./APPROVAL.md:/app/APPROVAL.md:ro
+
+  # Duplicate hermes-resident-N blocks per resident.
+  # Each gets its own sandbox volume, bot token, and isolated network.
+
+  telegram-gateway:
+    build: ./telegram-gateway
+    restart: unless-stopped
+    depends_on:
+      - control-plane
+    environment:
+      CONTROL_PLANE_URL: http://control-plane:8080
+
+volumes:
+  pg_data:
