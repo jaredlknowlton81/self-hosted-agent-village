@@ -43,3 +43,9 @@ The enforcer-recursion problem remains: the control plane still signs its own
 seal requests. The separate-verifier process (sampling sealed records with
 independent credentials) is the next layer — flagged in EVIDENCE.md and the
 six-zone baseline's Zone 7 gap analysis.
+
+## Baseline promotion convention
+
+`baselines/pi-brain/` is a vendored snapshot. pi-brain is the source of truth;
+tracker edits land there first, and any prose change gets deliberately promoted
+here rather than copied silently.
