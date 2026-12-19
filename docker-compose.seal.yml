@@ -1,0 +1,45 @@
+# External seal sidecar — Zone 4 movement log outside VPS control.
+#
+# Usage:
+#   docker compose -f docker-compose.seal.yml up -d
+#
+# Production (S3 Object Lock):
+#   SEAL_BACKEND=s3 SEAL_S3_BUCKET=your-bucket docker compose -f docker-compose.seal.yml up -d
+#
+# The control plane service imports seal/adapter.py directly; this compose
+# file runs the sidecar for independent chain-health checks that do not
+# share the control plane's process or credentials.
+
+services:
+  seal-sidecar:
+    build:
+      context: ./seal
+      dockerfile: Dockerfile
+    container_name: village-seal
+    restart: unless-stopped
+    volumes:
+      - seal-chain:/var/lib/seal/chain
+    environment:
+      - SEAL_BACKEND=${SEAL_BACKEND:-local}
+      - SEAL_S3_BUCKET=${SEAL_S3_BUCKET:-}
+      - SEAL_S3_PREFIX=${SEAL_S3_PREFIX:-audit-seal/}
+      - SEAL_S3_REGION=${SEAL_S3_REGION:-us-west-2}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from adapter import SealAdapter; import sys; r=SealAdapter().audit_chain_health(); sys.exit(0 if r['status']=='healthy' else 1)"]
+      interval: 5m
+      timeout: 30s
+      retries: 3
+    networks:
+      - village-net
+
+volumes:
+  seal-chain:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${SEAL_DATA_DIR:-./data/seal-chain}
+
+networks:
+  village-net:
+    external: true
