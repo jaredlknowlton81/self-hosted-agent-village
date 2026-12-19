@@ -1,0 +1,11 @@
+v0.1.0
+2026-12-18
+
+Core loop closed: provision → evaluate → validate → seal → index.
+- Control plane with zone-action schema validation
+- EvidenceLayer with hash-chain + S3 Object Lock WORM backend
+- T2 evidence layer pairing canonical payloads with sealed hashes
+- Seal-before-Postgres ordering (Postgres as read index only)
+- pi-brain baselines pinned as normative reference
+
+Open: separate verifier process with independent credentials (enforcer-recursion).
